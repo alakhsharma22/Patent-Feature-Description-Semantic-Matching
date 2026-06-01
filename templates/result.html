@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Patent Feature Matches</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="result-panel">
+            {% if title %}
+                <h1>Patent Title:</h1>
+                <p class="title-value">{{ title }}</p>
+
+                <div class="people-metadata">
+                    <h2>Inventors:</h2>
+                    <p>{{ inventors_display }}</p>
+
+                    <h2>Current Assignee:</h2>
+                    <p>{{ current_assignee }}</p>
+                </div>
+
+                <section class="details-section" aria-labelledby="details-title">
+                    <h2 id="details-title">Patent Details:</h2>
+                    <table class="details-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for field, value in patent_details %}
+                                <tr>
+                                    <td>{{ field }}</td>
+                                    <td>{{ value }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </section>
+            {% endif %}
+
+            <dl class="metadata compact-metadata">
+                <div>
+                    <dt>Patent number</dt>
+                    <dd>{{ patent_number }}</dd>
+                </div>
+
+                <div>
+                    <dt>Source URL</dt>
+                    <dd><a href="{{ source_url }}" target="_blank" rel="noopener noreferrer">{{ source_url }}</a></dd>
+                </div>
+            </dl>
+
+            {% if error %}
+                <div class="error" role="alert">{{ error }}</div>
+            {% else %}
+                <section class="features-section">
+                    <h2>User-entered Features</h2>
+                    <ul class="features-list">
+                        {% for feature in features %}
+                            <li>{{ feature }}</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                <h1 id="grouped-summary-title">Matches Grouped by Feature</h1>
+                
+                {% if grouped_matches %}
+                    {% for group in grouped_matches %}
+                        <div class="feature-group">
+                            <h2 class="feature-group-title">Feature {{ group.feature_id }}: {{ group.feature_text }}</h2>
+                            <p class="feature-group-count">Matched {{ group.matches|length }} paragraph(s)</p>
+                            
+                            {% if group.matches %}
+                                <div class="matches-container">
+                                {% for p in group.matches %}
+                                    <div class="match-card">
+                                        <div class="match-card-header">
+                                            <span class="match-score" title="Match Score">Score: {{ "%.2f"|format(p.score) }}</span>
+                                            <span class="match-strength strength-{{ p.match_strength|lower }}">{{ p.match_strength|capitalize }}</span>
+                                        </div>
+                                        <div class="match-card-body">
+                                            {% if p.reason %}
+                                                <p class="match-reason"><strong>Reason:</strong> {{ p.reason }}</p>
+                                            {% endif %}
+                                            
+                                            <h3>Paragraph {{ p.paragraph_id }}:</h3>
+                                            <p class="match-text">{{ p.text }}</p>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="no-matches">No matching description paragraphs found for this feature.</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <details class="global-matches-details">
+                    <summary><h2 style="display: inline-block; margin: 0; font-size: 1.25rem; color: var(--text);">All Matches Sorted by Score</h2></summary>
+                    <div style="margin-top: 20px;">
+                        {% if matched_paragraphs %}
+                            <div class="matches-container">
+                            {% for p in matched_paragraphs %}
+                                <div class="match-card">
+                                    <div class="match-card-header">
+                                        <span class="match-score" title="Match Score">Score: {{ "%.2f"|format(p.score) }}</span>
+                                        <span class="match-strength strength-{{ p.match_strength|lower }}">{{ p.match_strength|capitalize }}</span>
+                                    </div>
+                                    <div class="match-card-body">
+                                        <h3>Matched Features:</h3>
+                                        <ul>
+                                            {% for f_text in p.matched_features_text %}
+                                                <li>{{ f_text }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                        
+                                        {% if p.reason %}
+                                            <p class="match-reason"><strong>Reason:</strong> {{ p.reason }}</p>
+                                        {% endif %}
+                                        
+                                        <h3>Paragraph {{ p.paragraph_id }}:</h3>
+                                        <p class="match-text">{{ p.text }}</p>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="no-matches">No significant matches found for the entered features.</p>
+                        {% endif %}
+                    </div>
+                </details>
+                
+                <p class="disclaimer" style="margin-top: 32px;">Automated semantic matching. Not legal advice.</p>
+            {% endif %}
+
+            <a class="back-link" href="/">Back to homepage</a>
+        </section>
+    </main>
+</body>
+</html>

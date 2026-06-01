@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Patent Feature Matcher</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="tool-panel" aria-labelledby="page-title">
+            <h1 id="page-title">Patent Feature Matcher</h1>
+            <p class="description">Enter a patent number and product/idea features to find semantic matches in the patent description.</p>
+
+            {% if error %}
+                <div class="error" role="alert">{{ error }}</div>
+            {% endif %}
+
+            <form method="post" action="/" class="patent-form">
+                <div class="form-group">
+                    <label for="patent_number">Patent number</label>
+                    <input
+                        id="patent_number"
+                        name="patent_number"
+                        type="text"
+                        placeholder="KR102254491B1"
+                        value="{{ patent_number or '' }}"
+                        autocomplete="off"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="features">Product/Idea Features (one per line)</label>
+                    <textarea 
+                        id="features" 
+                        name="features" 
+                        rows="6" 
+                        placeholder="E.g., Wireless charging capability&#10;Waterproof casing&#10;Voice control integration"
+                        required
+                    >{{ features or '' }}</textarea>
+                </div>
+                
+                <button type="submit">Match Features</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
